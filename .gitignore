@@ -1,0 +1,12 @@
+# data (download from OpenML, then run src/merge_dataset.py)
+data/*.csv
+data/freMTPL2freq.arff
+# caches and generated figures
+outputs/*
+!outputs/.gitkeep
+*.pkl
+# notebooks / python
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+.DS_Store

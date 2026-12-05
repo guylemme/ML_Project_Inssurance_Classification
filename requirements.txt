@@ -1,0 +1,8 @@
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.8   # notebook 01 uses LogisticRegression(l1_ratio=1.0) without `penalty`
+scipy>=1.13
+matplotlib>=3.8
+seaborn>=0.13
+joblib>=1.4
+jupyter
