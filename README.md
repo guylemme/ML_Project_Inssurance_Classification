@@ -177,11 +177,3 @@ Test ≈ CV, so nothing is overfitted to the folds. A 4-variable HistGB (BonusMa
 1. The data artefact (first IDpol block) mattered more than any model choice. Removing it lowers the headline scores but gives honest ones.
 2. Model family > tuning > feature selection: trees and boosting beat linear models because of non-linear effects (U-shaped DrivAge) and interactions.
 3. Two variables, BonusMalus and Exposure, carry most of the signal. Claim occurrence is mostly luck: PR-AUC ≈ 0.12 is a realistic ceiling for these features.
-
-## 7. Week 4: to do
-- [x] Rerun 03 → 04 on the shared split cache (both now use train 535,098 / test 133,776).
-- [ ] `05_final_evaluation.ipynb`: final HistGB, saved predictions for the analyses below.
-- [ ] Error analysis: who are the false negatives / false positives (by BonusMalus, DrivAge, Exposure, Region)?
-- [ ] Calibration curve (reliability plot, Brier score).
-- [ ] Optional: Poisson frequency model with log(Exposure) as offset.
-- [ ] Final report and slides in `reports/`.
