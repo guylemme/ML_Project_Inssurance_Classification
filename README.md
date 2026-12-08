@@ -10,7 +10,7 @@ This README is the project summary. It gathers the EDA, the baselines, every mod
 | 1 | Problem definition & EDA | done | `01`, `03` §2 |
 | 2 | Leak-free preprocessing, stratified split, baseline | done | `01`, `03` §3–5 |
 | 3 | Feature selection (filter / wrapper / embedded), RF & GB, tuning | done | `01`, `02`, `03` §6, `04` |
-| 4 | Final evaluation, error & feature analysis, report | in progress | `05` (to do) |
+| 4 | Final evaluation, error & feature analysis, report | full-data run completed; team review pending | `05`, `reports/final_report.md` |
 
 ---
 
@@ -28,7 +28,7 @@ This README is the project summary. It gathers the EDA, the baselines, every mod
 │   ├── 02_model_comparison_block_artefact.ipynb          ← week 3b (block artefact, A vs B, HGB tuning)
 │   ├── 03_clean_pipeline_all_models.ipynb                ← weeks 1–3, final protocol on clean data (all models)
 │   ├── 04_feature_selection_hgb.ipynb                    ← week 3c (feature selection with the best model)
-│   ├── 05_final_evaluation.ipynb                         ← week 4 (to do)
+│   ├── 05_final_evaluation.ipynb                         ← week 4 (run after 03/04)
 │   └── archive/
 │       └── 00_team_first_iteration.ipynb                 ← first team attempt (random split, block kept)
 ├── outputs/                      ← split caches (.pkl) and saved figures (git-ignored)
@@ -42,7 +42,7 @@ pip install -r requirements.txt
 # 1. Download freMTPL2freq.arff (OpenML ID 41214) and freMTPL2sev.arff (OpenML ID 41215) into data/
 # 2. Build every CSV the notebooks need
 python src/merge_dataset.py data/freMTPL2freq.arff data/freMTPL2sev.arff data
-# 3. Run the notebooks in order from the notebooks/ folder (03 must run before 04: they share the split cache)
+# 3. Run the notebooks in order from the notebooks/ folder (03, 04 and 05 share the split cache)
 ```
 
 Notebooks 03 and 04 share `outputs/splits_clean_668874.pkl`, so they evaluate on **exactly the same** train/test split. Delete the file to rebuild it.
@@ -171,9 +171,34 @@ All methods tie. **RFE is fooled by collinear dummies**: it keeps VehGas/Area du
 | ROC-AUC | 0.712 | 0.711 |
 | F1 @ threshold 0.0926 (chosen on CV) | 0.184 | 0.183 (precision 0.161, recall 0.212) |
 
-Test ≈ CV, so nothing is overfitted to the folds. A 4-variable HistGB (BonusMalus, Exposure, VehAge, DrivAge) scores 0.1170 CV / 0.1160 test on the same split: only ≈ 0.003 less, and easier to explain to an insurer.
+Test ≈ CV, which is reassuring but does not establish external generalization. A 4-variable HistGB (BonusMalus, Exposure, VehAge, DrivAge) scores 0.1170 CV / 0.1160 test on the same split: only ≈ 0.003 less, and easier to explain to an insurer.
 
 **Take-aways**
 1. The data artefact (first IDpol block) mattered more than any model choice. Removing it lowers the headline scores but gives honest ones.
 2. Model family > tuning > feature selection: trees and boosting beat linear models because of non-linear effects (U-shaped DrivAge) and interactions.
-3. Two variables, BonusMalus and Exposure, carry most of the signal. Claim occurrence is mostly luck: PR-AUC ≈ 0.12 is a realistic ceiling for these features.
+3. Two variables, BonusMalus and Exposure, carry most of the signal. Claim occurrence is difficult to predict with these features; PR-AUC ≈ 0.12 is the observed result, not a proven ceiling.
+
+
+## 7. Week 4 — final evaluation
+
+Notebook 05 completed its full-data run on 8 December 2026. See `reports/final_report.md` and `reports/final_presentation.pptx`. Generated artifacts are under `outputs/final_evaluation/` (ignored by Git).
+
+| Metric | Notebook 05 full-data run (8 Dec 2026) |
+|---|---:|
+| Test policies | 133,776 |
+| Test claim rate | 3.7264% |
+| CV AP (mean ± sample SD) | 0.1182 ± 0.0035 |
+| OOF-selected threshold | 0.092589 |
+| Test AP | 0.1190 |
+| Lift | 3.19× |
+| ROC-AUC | 0.7116 |
+| F1 | 0.1850 |
+| Precision | 0.1627 |
+| Recall | 0.2144 |
+| Flagged rate | 4.91% |
+| Brier score | 0.03447 |
+| Log loss | 0.14643 |
+
+Confusion matrix (rows actual, columns predicted): TN 123,291; FP 5,500; FN 3,916; TP 1,069. These sum to 133,776 policies. The model flags 6,569 policies and misses 78.56% of actual claim policies. The four highest validation permutation importances (AP decrease) are BonusMalus 0.07913, Exposure 0.06634, DrivAge 0.01506 and VehAge 0.00646.
+
+Source: the full-data run's `evaluation_summary.md`, `final_metrics.csv` and `cv_folds.csv`, supplied by the team member on 8 December 2026. All nine expected diagnostic files were generated. Detailed subgroup tables and figure contents still need team review; no subgroup conclusions are asserted here. Notebook 03/04 historical scores remain unchanged. Notebook 05 reproduces the protocol with slightly different numerical results; exact split identity across runs has not been independently checked here. No further holdout-based tuning is recommended.
