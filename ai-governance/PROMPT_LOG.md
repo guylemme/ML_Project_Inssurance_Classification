@@ -1,0 +1,5 @@
+Prompt 1 :
+Can you give me the code for the Baseline model (Logistic Regression) on a pipeline. The first part will include a stratified 80-20% train-test split. The imputer of the pipeline will impute the median to every missing numeric column and the most frequent term for categorical columns. The Standard Scaler and the OneHotEncoder will follow. After that, the model used will be a LogisticRegression on 1000 max iteration. The Baseline will be cross evaluated on 5 folds and scored on PR-AUC, ROC-AUC and F1 score.
+
+Prompt 2:
+I will now ask you to provide the code for an AutoML pipeline. Like the baseline Pipeline, this pipeline should take care of cleaning missing values, encoding variables, and scaling. It will test different Feature engineering techniques such as Mutual Information, minimum Redundancy Maximum Relevance, RFE and Lasso (l1) regularizer to find out which features are more important. It will implement different classification models such as Decision Tree, Bagging Decision Tree, SVM and Naive Bayes. The models will be tested on different hyperparameters to show which are the best performing on this dataset.
